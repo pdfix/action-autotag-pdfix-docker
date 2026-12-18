@@ -10,6 +10,7 @@ A Docker image that automatically tags a PDF using a PDFix layout template JSON 
   - [Commands](#commands)
   - [Arguments](#arguments)
   - [How it works](#how-it-works)
+  - [SDK versions in the image](#sdk-versions-in-the-image)
   - [Exit codes](#exit-codes)
   - [Examples](#examples)
   - [Notes](#notes)
@@ -18,14 +19,14 @@ A Docker image that automatically tags a PDF using a PDFix layout template JSON 
 
 ## Getting started
 
-You need Docker installed. The first run downloads the image and may take longer than later runs. The image is built for `linux/amd64` only.
+You need Docker installed. The first run downloads the image and may take longer than later runs.
 
 ## Usage
 
 Mount a folder into the container and run a subcommand:
 
 ```bash
-docker run --platform linux/amd64 --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest <command> [options]
+docker run --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest <command> [options]
 ```
 
 ## Commands
@@ -51,10 +52,25 @@ Option without a command: `--versions` prints the PDFix SDK versions in the imag
 - The PDF is tagged with PDFix SDK from the layout template, using the SDK version written in the template (`sdk_version` in its metadata); without it, or for an unknown version, the newest SDK in the image is used. `--versions` lists the versions in the image.
 - **SDK versions that are not in the image** (a template with one of them is tagged with the newest SDK):
   - 6.1.0 to 6.11.0 and 6.17.0: they cannot run in the image.
+  - On `linux/arm64` also the oldest versions, because they were released only for x86_64. See [SDK versions in the image](#sdk-versions-in-the-image).
   - Beta versions.
 - **`tag` replaces the structure:** existing tags, the structure tree and artifact marks are removed and the document is tagged again from the template.
 - Password-protected PDFs are not supported: the PDFix SDK command line in the image ignores the password, so remove it first (error 30).
 - **Checks before processing:** output extension (11) and folder (12), input (13), template (14, 15), then tagging.
+
+## SDK versions in the image
+
+The image is built for `linux/amd64` and `linux/arm64`. Docker uses the one for your computer (`linux/arm64` on Apple Silicon), and the `linux/amd64` image contains more old SDK versions. List the versions in each of them:
+
+```bash
+docker run --rm --platform linux/amd64 pdfix/autotag-pdfix:latest --versions
+```
+
+```bash
+docker run --rm --platform linux/arm64 pdfix/autotag-pdfix:latest --versions
+```
+
+If the SDK version of your template is only in the `linux/amd64` image, add `--platform linux/amd64` to the `docker run` command. On an ARM computer it runs slower (emulation).
 
 ## Exit codes
 
@@ -76,7 +92,7 @@ Option without a command: `--versions` prints the PDFix SDK versions in the imag
 Tag `input.pdf` using `template.json`:
 
 ```bash
-docker run --platform linux/amd64 --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest \
+docker run --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest \
   tag --name "${LICENSE_NAME}" --key "${LICENSE_KEY}" \
   -i /data/input.pdf -t /data/template.json -o /data/output.pdf
 ```

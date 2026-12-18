@@ -23,6 +23,9 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@06116385d9baf250c9f4dcb4858b16962ea869c3 # v4.1.0
+      
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5 # v4.1.0
 
@@ -65,10 +68,13 @@ jobs:
         id: download-sdks
         run: |
           chmod +x download/fill_sdk_folder.sh
+          ./download/fill_sdk_folder.sh -a linux_aarch64 -f sdk-linux_aarch64 -g ${{ secrets.API_GITHUB_PAT_TOKEN }}
           ./download/fill_sdk_folder.sh -a linux_x86_64 -f sdk-linux_x86_64 -g ${{ secrets.API_GITHUB_PAT_TOKEN }}
 
       - name: List downloaded SDKs
-        run: ls -la sdk-linux_x86_64
+        run: |
+          ls -la sdk-linux_aarch64
+          ls -la sdk-linux_x86_64
 
       - name: Run tests
         run: chmod +x test.sh && ./test.sh
@@ -91,7 +97,7 @@ jobs:
         id: push
         uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
         with:
-          platforms: linux/amd64
+          platforms: linux/amd64 ,linux/arm64
           context: .
           file: ./Dockerfile
           push: true
