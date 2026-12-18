@@ -18,14 +18,14 @@ A Docker image that automatically tags a PDF using a PDFix layout template JSON 
 
 ## Getting started
 
-You need Docker installed. The first run downloads the image and may take longer than later runs.
+You need Docker installed. The first run downloads the image and may take longer than later runs. The image is built for `linux/amd64` only.
 
 ## Usage
 
 Mount a folder into the container and run a subcommand:
 
 ```bash
-docker run --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest <command> [options]
+docker run --platform linux/amd64 --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest <command> [options]
 ```
 
 ## Commands
@@ -51,7 +51,6 @@ Option without a command: `--versions` prints the PDFix SDK versions in the imag
 - The PDF is tagged with PDFix SDK from the layout template, using the SDK version written in the template (`sdk_version` in its metadata); without it, or for an unknown version, the newest SDK in the image is used. `--versions` lists the versions in the image.
 - **SDK versions that are not in the image** (a template with one of them is tagged with the newest SDK):
   - 6.1.0 to 6.11.0 and 6.17.0: they cannot run in the image.
-  - On `linux/arm64` also all versions older than 8.1.7: they were released only for x86_64. Run the image with `--platform linux/amd64` to use them.
   - Beta versions.
 - **`tag` replaces the structure:** existing tags, the structure tree and artifact marks are removed and the document is tagged again from the template.
 - Password-protected PDFs are not supported: the PDFix SDK command line in the image ignores the password, so remove it first (error 30).
@@ -77,7 +76,7 @@ Option without a command: `--versions` prints the PDFix SDK versions in the imag
 Tag `input.pdf` using `template.json`:
 
 ```bash
-docker run --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest \
+docker run --platform linux/amd64 --rm -v "$(pwd)":/data -w /data pdfix/autotag-pdfix:latest \
   tag --name "${LICENSE_NAME}" --key "${LICENSE_KEY}" \
   -i /data/input.pdf -t /data/template.json -o /data/output.pdf
 ```
