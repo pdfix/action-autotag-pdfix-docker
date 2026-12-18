@@ -31,6 +31,19 @@ def format_sdk_error(return_code: int, output: str) -> str:
     return f"PDFix SDK error {return_code}: {text}" if text else f"PDFix SDK error {return_code}"
 
 
+def hide_license_key(command: list[str]) -> list[str]:
+    """
+    Copy the PDFix SDK CLI command for the log, without the license key.
+
+    Args:
+        command (list[str]): PDFix SDK CLI command.
+
+    Returns:
+        Same command with "*" instead of the value of "--key".
+    """
+    return ["*" if index > 0 and command[index - 1] == "--key" else part for index, part in enumerate(command)]
+
+
 class Autotag:
     """
     Class that runs inputs with proper SDK.
@@ -99,7 +112,7 @@ class Autotag:
             output_path: Path = Path(self.output_path_str).resolve()
             command.append(output_path.as_posix())
 
-            logger.info(f"Running:\n{' '.join(command)}")
+            logger.info(f"Running:\n{' '.join(hide_license_key(command))}")
 
             result: subprocess.CompletedProcess[str] = subprocess.run(
                 command,
